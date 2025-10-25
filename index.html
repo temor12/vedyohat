@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم مدونة عصام</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3ypwqJJNG-wAcD41Iktial-gD5uLf98Y",
+            authDomain: "stlayat-8d137.firebaseapp.com",
+            projectId: "stlayat-8d137",
+            storageBucket: "stlayat-8d137.firebasestorage.app",
+            messagingSenderId: "344591265291",
+            appId: "1:344591265291:web:839deb3aad8a3691db210e",
+            measurementId: "G-B2ZSGQYFW0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.firebaseApp = app;
+        window.firestoreDb = db;
+        window.firestoreFunctions = { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc, query, where };
+    </script>
+
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #1e40af;
+            --accent: #06b6d4;
+            --text: #374151;
+            --text-light: #6b7280;
+            --bg: #ffffff;
+            --card: #f8fafc;
+            --header: #1e3a8a;
+            --border: #e2e8f0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        header {
+            background: var(--header);
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-light), var(--accent));
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .logo-text {
+            color: white;
+        }
+        
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 0.1rem;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            color: white;
+            font-weight: 300;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        
+        .tab {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            font-weight: 700;
+            border-right: 4px solid var(--primary);
+            padding-right: 10px;
+        }
+        
+        .form-container {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text);
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-success {
+            background: #10b981;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        
+        .items-list {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .item-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        .item-info p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .action-btn.edit {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .action-btn.delete {
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .alert.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+        
+        .cleanup-section {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .item-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .item-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>لوحة تحكم مدونة عصام</h1>
+                    <p class="subtitle">إدارة المحتوى والأزرار</p>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="buttons">إدارة الأزرار</div>
+            <div class="tab" data-tab="videos">إدارة الفيديوهات</div>
+            <div class="tab" data-tab="cleanup">تنظيف البيانات</div>
+        </div>
+        
+        <!-- قسم إدارة الأزرار -->
+        <div class="tab-content active" id="buttons-tab">
+            <h2 class="section-title">إضافة زر جديد</h2>
+            <div class="form-container">
+                <div class="alert" id="button-alert"></div>
+                <div class="form-group">
+                    <label for="button-id">معرف الزر (ID):</label>
+                    <input type="text" id="button-id" placeholder="مثال: programming, design, etc.">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="button-name-ar">اسم الزر (العربية):</label>
+                        <input type="text" id="button-name-ar" placeholder="اسم الزر بالعربية">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="button-name-en">اسم الزر (الإنجليزية):</label>
+                        <input type="text" id="button-name-en" placeholder="اسم الزر بالإنجليزية">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="button-type">نوع الزر:</label>
+                    <select id="button-type">
+                        <option value="main">زر رئيسي</option>
+                        <option value="sub">زر فرعي</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="parent-button-group" style="display: none;">
+                    <label for="parent-button">الزر الرئيسي:</label>
+                    <select id="parent-button">
+                        <!-- سيتم تعبئته ديناميكياً -->
+                    </select>
+                </div>
+                
+                <button class="btn" id="add-button">
+                    <i class="fas fa-plus"></i>
+                    إضافة زر
+                </button>
+            </div>
+            
+            <h2 class="section-title">الأزرار الحالية</h2>
+            <div class="items-list" id="buttons-list">
+                <!-- سيتم تعبئته ديناميكياً -->
+            </div>
+        </div>
+        
+        <!-- قسم إدارة الفيديوهات -->
+        <div class="tab-content" id="videos-tab">
+            <h2 class="section-title">إضافة فيديو جديد</h2>
+            <div class="form-container">
+                <div class="alert" id="video-alert"></div>
+                
+                <div class="form-group">
+                    <label for="video-title">عنوان الفيديو:</label>
+                    <input type="text" id="video-title" placeholder="عنوان الفيديو">
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-description">وصف الفيديو:</label>
+                    <textarea id="video-description" rows="3" placeholder="وصف مختصر للفيديو"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="video-url">رابط فيديو اليوتيوب:</label>
+                        <input type="text" id="video-url" placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="video-category">التصنيف الرئيسي:</label>
+                        <select id="video-category">
+                            <!-- سيتم تعبئته ديناميكياً -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="video-subcategory">التصنيف الفرعي (اختياري):</label>
+                        <select id="video-subcategory">
+                            <option value="">بدون تصنيف فرعي</option>
+                            <!-- سيتم تعبئته ديناميكياً -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="video-views">عدد المشاهدات:</label>
+                        <input type="number" id="video-views" placeholder="0" value="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-date">تاريخ النشر:</label>
+                    <input type="date" id="video-date">
+                </div>
+                
+                <button class="btn btn-success" id="add-video">
+                    <i class="fas fa-plus"></i>
+                    إضافة فيديو
+                </button>
+            </div>
+            
+            <h2 class="section-title">الفيديوهات الحالية</h2>
+            <div class="items-list" id="videos-list">
+                <!-- سيتم تعبئته ديناميكياً -->
+            </div>
+        </div>
+        
+        <!-- قسم تنظيف البيانات -->
+        <div class="tab-content" id="cleanup-tab">
+            <h2 class="section-title">تنظيف البيانات</h2>
+            
+            <div class="cleanup-section">
+                <h3 style="color: #92400e; margin-bottom: 1rem;">إزالة الأزرار غير المعرفة</h3>
+                <p style="margin-bottom: 1rem; color: #92400e;">
+                    هذا القسم يسمح لك بإزالة الأزرار التي تظهر كـ "undefined / undefined" أو تحتوي على بيانات غير مكتملة.
+                </p>
+                
+                <div class="alert" id="cleanup-alert"></div>
+                
+                <button class="btn btn-warning" id="find-bad-buttons">
+                    <i class="fas fa-search"></i>
+                    البحث عن الأزرار المعطوبة
+                </button>
+                
+                <div id="bad-buttons-list" style="margin-top: 1rem;">
+                    <!-- سيتم تعبئته ديناميكياً -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, doc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const db = getFirestore();
+        
+        // عناصر DOM
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const buttonType = document.getElementById('button-type');
+        const parentButtonGroup = document.getElementById('parent-button-group');
+        const parentButton = document.getElementById('parent-button');
+        const addButtonBtn = document.getElementById('add-button');
+        const buttonsList = document.getElementById('buttons-list');
+        const buttonAlert = document.getElementById('button-alert');
+        const addVideoBtn = document.getElementById('add-video');
+        const videosList = document.getElementById('videos-list');
+        const videoAlert = document.getElementById('video-alert');
+        const videoCategory = document.getElementById('video-category');
+        const videoSubcategory = document.getElementById('video-subcategory');
+        const findBadButtonsBtn = document.getElementById('find-bad-buttons');
+        const badButtonsList = document.getElementById('bad-buttons-list');
+        const cleanupAlert = document.getElementById('cleanup-alert');
+        
+        let allButtons = [];
+        let allVideos = [];
+        
+        // تبديل التبويبات
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+        
+        // إظهار/إخفاء حقل الزر الرئيسي
+        buttonType.addEventListener('change', function() {
+            if (this.value === 'sub') {
+                parentButtonGroup.style.display = 'block';
+                loadParentButtons();
+            } else {
+                parentButtonGroup.style.display = 'none';
+            }
+        });
+        
+        // تحميل الأزرار الرئيسية للاختيار
+        async function loadParentButtons() {
+            parentButton.innerHTML = '<option value="">اختر الزر الرئيسي</option>';
+            
+            const mainButtons = allButtons.filter(button => 
+                !button.parentId && button.id !== 'all' && 
+                button.name_ar && button.name_en
+            );
+            
+            mainButtons.forEach(button => {
+                const option = document.createElement('option');
+                option.value = button.id;
+                option.textContent = button.name_ar;
+                parentButton.appendChild(option);
+            });
+        }
+        
+        // تحميل الأزرار من Firebase
+        async function loadButtons() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "buttons"));
+                allButtons = [];
+                
+                querySnapshot.forEach((doc) => {
+                    allButtons.push({ id: doc.id, ...doc.data() });
+                });
+                
+                displayButtons();
+                updateCategorySelectors();
+            } catch (error) {
+                console.error("Error loading buttons:", error);
+                showAlert(buttonAlert, 'error', 'خطأ في تحميل الأزرار');
+            }
+        }
+        
+        // عرض الأزرار في القائمة
+        function displayButtons() {
+            buttonsList.innerHTML = '';
+            
+            // تصفية الأزرار المعطوبة
+            const validButtons = allButtons.filter(button => 
+                button.name_ar && button.name_en && 
+                button.name_ar !== 'undefined' && button.name_en !== 'undefined'
+            );
+            
+            if (validButtons.length === 0) {
+                buttonsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>لا توجد أزرار مضافة بعد</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            validButtons.forEach(button => {
+                const buttonCard = document.createElement('div');
+                buttonCard.className = 'item-card';
+                
+                buttonCard.innerHTML = `
+                    <div class="item-info">
+                        <h3>${button.name_ar} / ${button.name_en}</h3>
+                        <p>ID: ${button.id} | النوع: ${button.parentId ? 'فرعي' : 'رئيسي'}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="action-btn edit" data-id="${button.id}">
+                            <i class="fas fa-edit"></i>
+                            تعديل
+                        </button>
+                        <button class="action-btn delete" data-id="${button.id}">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </div>
+                `;
+                
+                buttonsList.appendChild(buttonCard);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار التعديل والحذف
+            document.querySelectorAll('.action-btn.edit').forEach(btn => {
+                btn.addEventListener('click', () => editButton(btn.dataset.id));
+            });
+            
+            document.querySelectorAll('.action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', () => deleteButton(btn.dataset.id));
+            });
+        }
+        
+        // إضافة زر جديد
+        addButtonBtn.addEventListener('click', async () => {
+            const id = document.getElementById('button-id').value.trim();
+            const name_ar = document.getElementById('button-name-ar').value.trim();
+            const name_en = document.getElementById('button-name-en').value.trim();
+            const type = buttonType.value;
+            const parentId = type === 'sub' ? parentButton.value : null;
+            
+            if (!id || !name_ar || !name_en) {
+                showAlert(buttonAlert, 'error', 'يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            if (type === 'sub' && !parentId) {
+                showAlert(buttonAlert, 'error', 'يرجى اختيار زر رئيسي');
+                return;
+            }
+            
+            try {
+                const buttonData = {
+                    id,
+                    name_ar,
+                    name_en,
+                    parentId: parentId || null
+                };
+                
+                await addDoc(collection(db, "buttons"), buttonData);
+                
+                showAlert(buttonAlert, 'success', 'تم إضافة الزر بنجاح');
+                resetButtonForm();
+                loadButtons();
+            } catch (error) {
+                console.error("Error adding button:", error);
+                showAlert(buttonAlert, 'error', 'خطأ في إضافة الزر');
+            }
+        });
+        
+        // تعديل زر (وظيفة أساسية)
+        function editButton(buttonId) {
+            const button = allButtons.find(b => b.id === buttonId);
+            if (button) {
+                document.getElementById('button-id').value = button.id;
+                document.getElementById('button-name-ar').value = button.name_ar;
+                document.getElementById('button-name-en').value = button.name_en;
+                document.getElementById('button-type').value = button.parentId ? 'sub' : 'main';
+                
+                if (button.parentId) {
+                    parentButtonGroup.style.display = 'block';
+                    loadParentButtons().then(() => {
+                        parentButton.value = button.parentId;
+                    });
+                }
+                
+                showAlert(buttonAlert, 'success', 'يمكنك تعديل بيانات الزر ثم حفظ التغييرات');
+            }
+        }
+        
+        // حذف زر
+        async function deleteButton(buttonId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الزر؟')) return;
+            
+            try {
+                const buttonDoc = await findButtonDoc(buttonId);
+                if (buttonDoc) {
+                    await deleteDoc(doc(db, "buttons", buttonDoc.id));
+                    showAlert(buttonAlert, 'success', 'تم حذف الزر بنجاح');
+                    loadButtons();
+                }
+            } catch (error) {
+                console.error("Error deleting button:", error);
+                showAlert(buttonAlert, 'error', 'خطأ في حذف الزر');
+            }
+        }
+        
+        // البحث عن مستند الزر
+        async function findButtonDoc(buttonId) {
+            const querySnapshot = await getDocs(collection(db, "buttons"));
+            for (const doc of querySnapshot.docs) {
+                if (doc.data().id === buttonId) {
+                    return doc;
+                }
+            }
+            return null;
+        }
+        
+        // إعادة تعيين نموذج الزر
+        function resetButtonForm() {
+            document.getElementById('button-id').value = '';
+            document.getElementById('button-name-ar').value = '';
+            document.getElementById('button-name-en').value = '';
+            document.getElementById('button-type').value = 'main';
+            parentButtonGroup.style.display = 'none';
+        }
+        
+        // تحميل الفيديوهات من Firebase
+        async function loadVideos() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "videos"));
+                allVideos = [];
+                
+                querySnapshot.forEach((doc) => {
+                    allVideos.push({ id: doc.id, ...doc.data() });
+                });
+                
+                displayVideos();
+            } catch (error) {
+                console.error("Error loading videos:", error);
+                showAlert(videoAlert, 'error', 'خطأ في تحميل الفيديوهات');
+            }
+        }
+        
+        // عرض الفيديوهات في القائمة
+        function displayVideos() {
+            videosList.innerHTML = '';
+            
+            if (allVideos.length === 0) {
+                videosList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-video-slash"></i>
+                        <p>لا توجد فيديوهات مضافة بعد</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            allVideos.forEach(video => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'item-card';
+                
+                videoCard.innerHTML = `
+                    <div class="item-info">
+                        <h3>${video.title}</h3>
+                        <p>${video.description}</p>
+                        <p>التصنيف: ${video.category}${video.subcategory ? ` / ${video.subcategory}` : ''}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="action-btn edit" data-id="${video.id}">
+                            <i class="fas fa-edit"></i>
+                            تعديل
+                        </button>
+                        <button class="action-btn delete" data-id="${video.id}">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </div>
+                `;
+                
+                videosList.appendChild(videoCard);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار التعديل والحذف
+            document.querySelectorAll('#videos-list .action-btn.edit').forEach(btn => {
+                btn.addEventListener('click', () => editVideo(btn.dataset.id));
+            });
+            
+            document.querySelectorAll('#videos-list .action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', () => deleteVideo(btn.dataset.id));
+            });
+        }
+        
+        // إضافة فيديو جديد
+        addVideoBtn.addEventListener('click', async () => {
+            const title = document.getElementById('video-title').value.trim();
+            const description = document.getElementById('video-description').value.trim();
+            const videoUrl = document.getElementById('video-url').value.trim();
+            const category = document.getElementById('video-category').value;
+            const subcategory = document.getElementById('video-subcategory').value;
+            const views = parseInt(document.getElementById('video-views').value) || 0;
+            const date = document.getElementById('video-date').value || new Date().toISOString().split('T')[0];
+            
+            if (!title || !description || !videoUrl || !category) {
+                showAlert(videoAlert, 'error', 'يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            const videoId = extractVideoId(videoUrl);
+            if (!videoId) {
+                showAlert(videoAlert, 'error', 'رابط اليوتيوب غير صالح');
+                return;
+            }
+            
+            try {
+                const videoData = {
+                    title,
+                    description,
+                    videoUrl,
+                    videoId,
+                    category,
+                    subcategory: subcategory || '',
+                    views,
+                    date
+                };
+                
+                await addDoc(collection(db, "videos"), videoData);
+                
+                showAlert(videoAlert, 'success', 'تم إضافة الفيديو بنجاح');
+                resetVideoForm();
+                loadVideos();
+            } catch (error) {
+                console.error("Error adding video:", error);
+                showAlert(videoAlert, 'error', 'خطأ في إضافة الفيديو');
+            }
+        });
+        
+        // تعديل فيديو (وظيفة أساسية)
+        function editVideo(videoId) {
+            const video = allVideos.find(v => v.id === videoId);
+            if (video) {
+                document.getElementById('video-title').value = video.title;
+                document.getElementById('video-description').value = video.description;
+                document.getElementById('video-url').value = video.videoUrl;
+                document.getElementById('video-category').value = video.category;
+                document.getElementById('video-subcategory').value = video.subcategory || '';
+                document.getElementById('video-views').value = video.views;
+                document.getElementById('video-date').value = video.date;
+                
+                showAlert(videoAlert, 'success', 'يمكنك تعديل بيانات الفيديو ثم حفظ التغييرات');
+            }
+        }
+        
+        // حذف فيديو
+        async function deleteVideo(videoId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الفيديو؟')) return;
+            
+            try {
+                await deleteDoc(doc(db, "videos", videoId));
+                showAlert(videoAlert, 'success', 'تم حذف الفيديو بنجاح');
+                loadVideos();
+            } catch (error) {
+                console.error("Error deleting video:", error);
+                showAlert(videoAlert, 'error', 'خطأ في حذف الفيديو');
+            }
+        }
+        
+        // إعادة تعيين نموذج الفيديو
+        function resetVideoForm() {
+            document.getElementById('video-title').value = '';
+            document.getElementById('video-description').value = '';
+            document.getElementById('video-url').value = '';
+            document.getElementById('video-category').value = '';
+            document.getElementById('video-subcategory').value = '';
+            document.getElementById('video-views').value = '0';
+            document.getElementById('video-date').value = '';
+        }
+        
+        // تحديث قوائم التصنيفات
+        function updateCategorySelectors() {
+            // تحديث قائمة التصنيفات الرئيسية
+            videoCategory.innerHTML = '<option value="">اختر التصنيف الرئيسي</option>';
+            
+            const mainButtons = allButtons.filter(button => 
+                !button.parentId && button.id !== 'all' &&
+                button.name_ar && button.name_en
+            );
+            
+            mainButtons.forEach(button => {
+                const option = document.createElement('option');
+                option.value = button.id;
+                option.textContent = button.name_ar;
+                videoCategory.appendChild(option);
+            });
+            
+            // تحديث قائمة التصنيفات الفرعية عند تغيير التصنيف الرئيسي
+            videoCategory.addEventListener('change', function() {
+                videoSubcategory.innerHTML = '<option value="">بدون تصنيف فرعي</option>';
+                
+                if (this.value) {
+                    const subButtons = allButtons.filter(button => 
+                        button.parentId === this.value &&
+                        button.name_ar && button.name_en
+                    );
+                    
+                    subButtons.forEach(button => {
+                        const option = document.createElement('option');
+                        option.value = button.id;
+                        option.textContent = button.name_ar;
+                        videoSubcategory.appendChild(option);
+                    });
+                }
+            });
+        }
+        
+        // البحث عن الأزرار المعطوبة
+        findBadButtonsBtn.addEventListener('click', async () => {
+            try {
+                const querySnapshot = await getDocs(collection(db, "buttons"));
+                const badButtons = [];
+                
+                querySnapshot.forEach((doc) => {
+                    const button = doc.data();
+                    if (!button.name_ar || !button.name_en || 
+                        button.name_ar === 'undefined' || button.name_en === 'undefined') {
+                        badButtons.push({ id: doc.id, ...button });
+                    }
+                });
+                
+                displayBadButtons(badButtons);
+            } catch (error) {
+                console.error("Error finding bad buttons:", error);
+                showAlert(cleanupAlert, 'error', 'خطأ في البحث عن الأزرار المعطوبة');
+            }
+        });
+        
+        // عرض الأزرار المعطوبة
+        function displayBadButtons(badButtons) {
+            badButtonsList.innerHTML = '';
+            
+            if (badButtons.length === 0) {
+                badButtonsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <p>لا توجد أزرار معطوبة</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            badButtons.forEach(button => {
+                const buttonCard = document.createElement('div');
+                buttonCard.className = 'item-card';
+                buttonCard.style.background = '#fee2e2';
+                
+                buttonCard.innerHTML = `
+                    <div class="item-info">
+                        <h3 style="color: #dc2626;">زر معطوب</h3>
+                        <p>ID: ${button.id} | الاسم: ${button.name_ar || 'غير محدد'} / ${button.name_en || 'غير محدد'}</p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="action-btn delete delete-bad-button" data-id="${button.id}">
+                            <i class="fas fa-trash"></i>
+                            حذف نهائي
+                        </button>
+                    </div>
+                `;
+                
+                badButtonsList.appendChild(buttonCard);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار الحذف
+            document.querySelectorAll('.delete-bad-button').forEach(btn => {
+                btn.addEventListener('click', () => deleteBadButton(btn.dataset.id));
+            });
+        }
+        
+        // حذف زر معطوب
+        async function deleteBadButton(buttonId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الزر المعطوب نهائياً؟')) return;
+            
+            try {
+                await deleteDoc(doc(db, "buttons", buttonId));
+                showAlert(cleanupAlert, 'success', 'تم حذف الزر المعطوب بنجاح');
+                
+                // إعادة تحميل القائمة
+                findBadButtonsBtn.click();
+                loadButtons();
+            } catch (error) {
+                console.error("Error deleting bad button:", error);
+                showAlert(cleanupAlert, 'error', 'خطأ في حذف الزر المعطوب');
+            }
+        }
+        
+        // استخراج معرف الفيديو من رابط اليوتيوب
+        function extractVideoId(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : null;
+        }
+        
+        // عرض التنبيهات
+        function showAlert(alertElement, type, message) {
+            alertElement.textContent = message;
+            alertElement.className = `alert ${type}`;
+            alertElement.style.display = 'block';
+            
+            setTimeout(() => {
+                alertElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        // التهيئة عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', function() {
+            loadButtons();
+            loadVideos();
+            
+            // تعيين تاريخ اليوم كقيمة افتراضية
+            document.getElementById('video-date').value = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
